@@ -1,0 +1,12 @@
+{
+  "name": "xiaoshi-qidao",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/serve.cjs",
+    "test": "node --test tests/rules.test.cjs tests/wechat.test.cjs",
+    "test:ui": "node scripts/browser-check.cjs",
+    "build": "node scripts/build.cjs",
+    "check": "npm test && npm run test:ui"
+  }
+}

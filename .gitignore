@@ -1,0 +1,14 @@
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+node_modules/
+/deliverables/
+/assets/island.jpg
+/assets/source/
+/docs/开发规划.md
+/docs/素材记录.md
+/docs/验收记录.md
+/docs/小红书试玩文案.md
+project.private.config.json

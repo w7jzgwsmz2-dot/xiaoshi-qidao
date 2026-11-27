@@ -1,0 +1,10 @@
+{
+  "description": "小事栖岛 · 本地小游戏原型",
+  "projectname": "xiaoshi-qidao",
+  "compileType": "game",
+  "appid": "touristappid",
+  "setting": {
+    "es6": true,
+    "minified": false
+  }
+}
