@@ -184,7 +184,15 @@ async function exercise(send, webUrl, packagedHtml, capture) {
   await tap('[data-hatch]', '[data-confirm-hatch]')
   await tap('dialog [data-confirm-hatch]', 'dialog [data-switch]')
   assert.match(await text('#dialog-title'), /破壳/)
-  console.log('Chrome 检查通过：本地预览、独立 HTML、试玩隔离、孵化、昵称、对话、暂停、回顾与建议、隐藏、进化、刷新恢复、手机布局。')
+  // Check the same static entry that is served from the project subdirectory on Pages.
+  const entry = pathToFileURL(path.join(root, 'index.html'))
+  entry.searchParams.set('preview', '1')
+  await send('Page.navigate', { url: entry.href })
+  await waitFor('[data-next-day]')
+  assert.equal(await exists('[data-hatch]'), true)
+  await click('#preview')
+  assert.equal(await evalJs("document.getElementById('preview-tools').hidden"), true)
+  console.log('Chrome 检查通过：静态入口、快速试玩直达、本地预览、独立 HTML、试玩隔离、孵化、昵称、对话、暂停、回顾与建议、隐藏、进化、刷新恢复、手机布局。')
 }
 
 async function run() {

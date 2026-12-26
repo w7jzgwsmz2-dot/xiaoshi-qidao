@@ -12,3 +12,9 @@ node_modules/
 /docs/验收记录.md
 /docs/小红书试玩文案.md
 project.private.config.json
+/work/
+/private/
+*.zip
+*.psd
+*.psb
+*.ai

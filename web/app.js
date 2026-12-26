@@ -29,7 +29,9 @@ function read(key) {
   try { return localStorage.getItem(key) } catch (_) { return null }
 }
 
-let preview = read('isle-preview-mode') === 'yes'
+const entry = new URL(location.href)
+const mode = entry.searchParams.get('preview')
+let preview = mode === '1' || (mode !== '0' && read('isle-preview-mode') === 'yes')
 const storageKey = () => preview ? 'isle-preview-v1' : 'isle-local-v1'
 let state = G.load(read(storageKey()))
 let page = 'home'
@@ -119,7 +121,7 @@ function home() {
   const hasTimer = !!state.session
   const label = pet ? escape(G.petName(pet)) + ' · ' + G.personalities[pet.personality].name : '雾岛 · 孵化巢'
   const heading = pet ? escape(pet.nickname) + '的小窝' : '雾里有<br>一枚蛋。'
-  const subtitle = pet ? '带' + escape(pet.nickname) + '去做一件现实里的小事，回来一起探险。' : '做一件现实里的小事，唤醒你的第一只岛上伙伴。'
+  const subtitle = pet ? '带' + escape(pet.nickname) + '去做一件现实里的小事，回来一起探险。' : '伸个懒腰，敲敲蛋壳。看看是谁在里面等你。'
   const mainButton = pet
     ? '<button class="button" data-go="action">' + (hasTimer ? '回到这一轮' : '一起做件小事') + glyph('arrow') + '</button>'
     : '<button class="button" data-hatch="' + (egg ? egg.id : '') + '">看看这枚蛋' + glyph('arrow') + '</button>'
@@ -132,8 +134,8 @@ function home() {
     (pet ? '<section class="panel"><div class="panel-head"><h2>和' + escape(pet.nickname) + '说说话</h2>' + glyph('star') +
       '</div><div class="quote">' + escape(pet.lastReply || G.personalities[pet.personality].greeting) +
       '</div><div class="row-between"><button class="quiet" data-talk>聊几句</button><button class="quiet" data-rename>取个名字</button></div></section>'
-      : '<section class="panel"><div class="panel-head"><h2>第一枚蛋</h2>' + glyph('star') + '</div><p>蛋壳里透着一点暖光。伸个懒腰，和它打个招呼。</p></section>') +
-    '<section class="panel"><div class="panel-head"><h2>岛上回忆</h2><button class="quiet" data-go="book">查看</button></div>' +
+      : '<section class="panel"><div class="panel-head"><h2>第一次上岛</h2>' + glyph('star') + '</div><p>先孵出伙伴，再一起做件小事。' + (preview ? '试玩每轮最快 3 秒，完成后记得保存回顾，领取探索机会。' : '想先试试？点右上角「快速试玩」，最快 3 秒就能完成一轮。') + '</p></section>') +
+    '<section class="panel"><div class="panel-head"><h2>岛上回忆</h2><button class="quiet" data-go="book" aria-label="查看岛上回忆">查看</button></div>' +
     logList(2) + '</section></aside></div>'
 }
 
@@ -184,7 +186,7 @@ function timerCard(timer) {
   timerPhase = left === 0 ? 'review' : timer.endsAt === null ? 'paused' : 'running'
   return '<section class="panel"><div class="hero-caption">' + escape(partner.nickname) + '在' + G.activities[timer.action].place +
     '</div><h2 style="margin-top:10px">' + G.activities[timer.action].name + '</h2>' +
-    '<div id="timer" class="timer" aria-label="剩余时间">' + timerFormat(left) + '</div>' +
+    '<div id="timer" role="timer" class="timer" aria-label="剩余时间">' + timerFormat(left) + '</div>' +
     (left > 0 ? '<div class="button-row"><button class="button" data-timer="' + (timer.endsAt === null ? 'resume' : 'pause') + '">' +
       (timer.endsAt === null ? '继续' : '暂停') + '</button><button class="secondary" data-end-early>提前结束</button></div>' :
       '<p>这一轮时间到了。回顾一下实际完成情况。</p>' + reviewForm(timer)) + '</section>'
@@ -347,6 +349,10 @@ document.addEventListener('click', (event) => {
   const data = button.dataset
   if (button === previewButton) {
     preview = !preview
+    if (entry.searchParams.has('preview')) {
+      entry.searchParams.delete('preview')
+      if (location.protocol !== 'file:') history.replaceState(null, '', entry)
+    }
     try { localStorage.setItem('isle-preview-mode', preview ? 'yes' : 'no') } catch (_) {}
     state = G.load(read(storageKey()))
     durationIndex = state.defaults[action]
