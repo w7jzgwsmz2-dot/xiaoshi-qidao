@@ -23,7 +23,7 @@ function build() {
   else fs.rmSync(path.join(wxOutput, scene), { force: true })
   fs.writeFileSync(path.join(wxOutput, 'core/scene.json'), JSON.stringify({ image: hasScene ? scene : null }))
   const background = hasScene ? 'url("data:image/jpeg;base64,' + fs.readFileSync(source).toString('base64') + '")' : 'none'
-  const style = read('web/style.css').replace('url("../assets/island.jpg")', background)
+  const style = read('web/style.css').replace('--island-scene:none', '--island-scene:' + background)
   const scripts = ['core/game.js', 'core/art.js', 'web/app.js'].map(read).join('\n;\n').replace(/<\/script/gi, '<\\/script')
   const html = read('web/index.html')
     .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + style + '</style>')

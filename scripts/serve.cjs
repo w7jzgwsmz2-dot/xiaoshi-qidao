@@ -13,7 +13,7 @@ function createServer() {
       const url = new URL(req.url, 'http://localhost')
       const route = decodeURIComponent(url.pathname)
       if (route === '/') {
-        res.writeHead(302, { Location: '/web/' })
+        res.writeHead(302, { Location: '/web/' + url.search })
         res.end()
         return
       }
@@ -25,7 +25,7 @@ function createServer() {
       let data = await fs.readFile(file)
       if (relative === 'web/style.css') {
         const scene = await fs.stat(path.join(root, 'assets/island.jpg')).catch(() => null)
-        if (!scene?.isFile()) data = data.toString('utf8').replace('url("../assets/island.jpg")', 'none')
+        if (scene?.isFile()) data = data.toString('utf8').replace('--island-scene:none', '--island-scene:url("../assets/island.jpg")')
       }
       res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' })
       res.end(data)
